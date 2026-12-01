@@ -1,0 +1,95 @@
+# The workflow every task run in this project follows. It is set as
+# task.workflow in .forgecycle/config.codex.json and config.claude.json.
+#
+# It is ForgeCycle's usual loop (plan, build one commit at a time, review
+# until done) plus one extra step: once the reviewer is done, a second
+# reviewer checks the change against the rules of checkers. Every agent
+# step uses ForgeCycle's task-run prompt; the role prompts below are added
+# to it as that step's instructions. The human steps are where a task run
+# stops for you: `forgecycle task resume`, `task approve`, and `task reject`
+# decide them.
+inputs: [task]
+start: plan
+max_turns: 60
+roles:
+  planner:
+    prompt: Plan the task. Keep every rule in src/engine.js and out of src/ui.js.
+  builder:
+    prompt: Build one commit of the plan, with engine tests for every rule you touch.
+  reviewer:
+    prompt: Review the branch against the task and the plan.
+  rules_reviewer:
+    prompt_file: rules-review.md
+steps:
+  plan:
+    role: planner
+    workspace: read_only
+    handoff: planner_plan
+    inputs: [task]
+    outcomes:
+      planned: {next: approve_plan}
+      needs_human: {next: plan_question}
+  plan_question:
+    human: true
+    inputs: [task]
+    outcomes:
+      resume: {next: plan}
+  approve_plan:
+    human: true
+    checkpoint: after_planning
+    inputs: [task]
+    outcomes:
+      approve: {next: build}
+      reject: {next: plan}
+  build:
+    role: builder
+    workspace: writable_worktree
+    handoff: builder_result
+    inputs: [task]
+    outcomes:
+      completed: {next: review}
+      partial: {next: review}
+      blocked: {next: review}
+  review:
+    role: reviewer
+    workspace: read_only
+    handoff: reviewer_review
+    no_progress: stalled
+    inputs: [task]
+    outcomes:
+      done: {next: rules_review}
+      changes_requested: {produces: review, next: build}
+      blocked: {next: review_question}
+      needs_human: {next: review_question}
+  rules_review:
+    role: rules_reviewer
+    workspace: read_only
+    handoff: reviewer_review
+    inputs: [task]
+    outcomes:
+      done: {next: approve_result}
+      changes_requested: {next: build}
+      blocked: {next: rules_question}
+      needs_human: {next: rules_question}
+  stalled:
+    human: true
+    inputs: [task]
+    outcomes:
+      resume: {next: review}
+  review_question:
+    human: true
+    inputs: [task]
+    outcomes:
+      resume: {next: review}
+  rules_question:
+    human: true
+    inputs: [task]
+    outcomes:
+      resume: {next: rules_review}
+  approve_result:
+    human: true
+    checkpoint: final
+    inputs: [task]
+    outcomes:
+      approve: {finish_with: task}
+      reject: {next: review}
