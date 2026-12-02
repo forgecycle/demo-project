@@ -63,7 +63,17 @@
       "reviewer": [
         "codex-gpt-6.1-sol-high",
         "codex-gpt-6.1-sol-medium"
-      ]
+      ],
+      "roles": {
+        "writer": [
+          "codex-gpt-6-luna-medium",
+          "codex-gpt-6.1-sol-medium"
+        ],
+        "checker": [
+          "codex-gpt-6.1-sol-high",
+          "codex-gpt-6.1-sol-medium"
+        ]
+      }
     },
     "balanced": {
       "decomposer": [
@@ -81,7 +91,17 @@
       "reviewer": [
         "codex-gpt-6.1-sol-high",
         "codex-gpt-6-astra-medium"
-      ]
+      ],
+      "roles": {
+        "writer": [
+          "codex-gpt-6.1-sol-medium",
+          "codex-gpt-6-luna-medium"
+        ],
+        "checker": [
+          "codex-gpt-6.1-sol-high",
+          "codex-gpt-6-astra-medium"
+        ]
+      }
     },
     "quality": {
       "decomposer": [
@@ -99,11 +119,33 @@
       "reviewer": [
         "codex-gpt-6-astra-high",
         "codex-gpt-6.1-sol-high"
-      ]
+      ],
+      "roles": {
+        "writer": [
+          "codex-gpt-6.1-sol-high",
+          "codex-gpt-6.1-sol-medium"
+        ],
+        "checker": [
+          "codex-gpt-6-astra-high",
+          "codex-gpt-6.1-sol-high"
+        ]
+      }
     }
   },
   "instructions": [
     "AGENTS.md",
     "README.md"
-  ]
+  ],
+  "review": {
+    "gates": [
+      {
+        "id": "engine-tests",
+        "command": "node --test tests/",
+        "timeout_seconds": 300
+      }
+    ]
+  },
+  "task": {
+    "workflow": "workflows/task/workflow.yaml"
+  }
 }

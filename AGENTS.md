@@ -18,6 +18,11 @@ The game runs by opening `index.html` as a file, so the scripts are plain
 - `tests/engine.test.js`: engine tests for Node's built-in runner, written
   with `require()`. `tests/board.js` builds a state from a picture of the
   board; use it for new positions.
+- `plans/`: feature plans for `forgecycle roadmap decompose`.
+  `tasks/highlight-moves.md` is a single task for `forgecycle task run`.
+- `workflows/task/`: the task workflow every task run follows
+  (`task.workflow`), with its rules review step. `workflows/rules-guide/`:
+  a custom workflow for `forgecycle workflow run`.
 
 ## ForgeCycle setup
 
@@ -27,8 +32,14 @@ The game runs by opening `index.html` as a file, so the scripts are plain
   repository root. `config.json` and `forgecycle` are Git-ignored.
 - Change shared ForgeCycle settings in `config.codex.json` and
   `config.claude.json` (keep them in step), never only in `config.json`.
-- `./reset.sh` clears ForgeCycle's runs, worktrees, and branches so the demo
-  can be tested again.
+  They set the task workflow (`task.workflow`), the engine tests as a gate
+  (`review.gates`), and the `writer` and `checker` roles of the custom
+  workflow (each policy's `roles`).
+- `FORGECYCLE_BINARY=PATH ./initialize-project.sh codex|claude` installs a
+  locally built `forgecycle` instead of a release, for trying unreleased
+  changes; follow it with `./forgecycle init skill --force`.
+- `./reset.sh` clears ForgeCycle's task, roadmap, and workflow runs, their
+  worktrees, and their branches so the demo can be tested again.
 
 ## Guiding the user through setup
 

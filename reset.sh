@@ -11,12 +11,14 @@ rm -rf .forgecycle/active.lock
 rm -rf .forgecycle/task-runs
 rm -rf .forgecycle/roadmap-runs
 rm -rf .forgecycle/worktrees
+rm -rf .forgecycle/workflow-runs
 rm -f .forgecycle/adapter-cooldowns.json
 
 # Git's record of the deleted worktrees.
 git worktree prune
 
-# Branches ForgeCycle created: forgecycle/task/* and forgecycle/roadmap/*.
+# Branches ForgeCycle created: forgecycle/task/*, forgecycle/roadmap/*,
+# and forgecycle/workflow/*.
 git for-each-ref --format='%(refname:short)' 'refs/heads/forgecycle/' |
   while read -r branch; do
     git branch -D "$branch"

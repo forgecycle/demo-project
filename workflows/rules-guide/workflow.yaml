@@ -1,0 +1,38 @@
+# A custom workflow that changes no code: a writer drafts a players' guide
+# to the rules the game plays by today, a checker compares it with the
+# engine, and you approve it or send it back with notes.
+#
+#   ./forgecycle workflow run workflows/rules-guide/workflow.yaml --input brief=workflows/rules-guide/brief.md
+#
+# The roles writer and checker take their candidates from the roles map of
+# the policy in .forgecycle/config.json. The finished guide is the run's
+# result.md; copying it into the repository is up to you.
+inputs: [brief]
+start: draft
+max_turns: 12
+roles:
+  writer:
+    prompt_file: prompts/writer.md
+  checker:
+    prompt_file: prompts/checker.md
+steps:
+  draft:
+    role: writer
+    workspace: read_only
+    inputs: [brief]
+    optional_inputs: [check.notes, approve.notes]
+    produces: guide
+    next: check
+  check:
+    role: checker
+    workspace: read_only
+    inputs: [brief, draft.guide]
+    outcomes:
+      accurate: {next: approve}
+      revise: {produces: notes, next: draft}
+  approve:
+    human: true
+    inputs: [draft.guide]
+    outcomes:
+      publish: {finish_with: draft.guide}
+      revise: {produces: notes, next: draft}

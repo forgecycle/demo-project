@@ -6,6 +6,9 @@
 #   2. download the forgecycle binary for this machine into the repository root.
 # Usage: ./initialize-project.sh [codex|claude] [vX.Y.Z]
 #        (asks which agent when it is not given; version defaults to the latest)
+#        FORGECYCLE_BINARY=PATH ./initialize-project.sh [codex|claude]
+#        installs a forgecycle binary you built instead of a release, for
+#        trying changes that are not released yet.
 # Once ./forgecycle exists, use `./forgecycle update` to change versions.
 set -euo pipefail
 
@@ -35,6 +38,13 @@ fi
 if [ -n "$agent" ]; then
   cp ".forgecycle/config.$agent.json" .forgecycle/config.json
   echo "Configured ForgeCycle for $agent (.forgecycle/config.json)."
+fi
+
+if [ -n "${FORGECYCLE_BINARY:-}" ]; then
+  [ -x "$FORGECYCLE_BINARY" ] || { echo "Not an executable: $FORGECYCLE_BINARY" >&2; exit 1; }
+  install -m 755 "$FORGECYCLE_BINARY" ./forgecycle
+  echo "Installed ./forgecycle $(./forgecycle version) from $FORGECYCLE_BINARY"
+  exit 0
 fi
 
 repo=forgecycle/forgecycle-releases
